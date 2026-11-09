@@ -1,5 +1,8 @@
 {
   "permissions": {
     "deny": ["Read(./.env)", "Read(./.env.*)"]
+  },
+  "sandbox": {
+    "enabled": false
   }
 }
