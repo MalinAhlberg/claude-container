@@ -150,11 +150,25 @@ Tips:
 The rules Claude follows in this project are in `AGENTS.md`. In short:
 
 - Never paste passwords, tokens or keys into the conversation.
+- **Keep passwords, keys and tokens out of this folder.** Claude can read
+  every file in it. Keep them in your home folder, outside the repository.
+- **Only start Claude in this repository's folder.** `./startclaude.sh ~`
+  would let Claude read your whole home folder, including your SSH keys.
+- **Don't use `!` to look at data or secrets.** Typing `! command` at the
+  Claude prompt runs it, but the output goes into the conversation and to
+  Anthropic. Use a separate terminal instead.
+- Claude's commands can reach the internet: the container limits which
+  files it sees, not where it connects.
 - Claude doesn't push to git, and doesn't connect to servers with `ssh`.
   When that is needed it gives you the command to run yourself.
 - The 1000 Genomes data is public. Don't put other people's data, such as
   unpublished results or patient data, in this folder, because Claude can
   read everything in it and sends what it reads to Anthropic.
+- **If a password, key or non-public data may have reached Claude,** stop
+  and tell the project owner. They report it to security@uu.se, and any
+  exposed key or password must be replaced.
+- Claude can make mistakes. Check its numbers and plots before you use
+  them in a report.
 
 ## Troubleshooting
 
