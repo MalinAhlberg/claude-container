@@ -2,7 +2,7 @@ FROM node:22-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-    git ca-certificates ripgrep curl jq bubblewrap socat \
+    git ca-certificates ripgrep curl jq bubblewrap socat python3 python3-matplotlib \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g @anthropic-ai/claude-code
 
