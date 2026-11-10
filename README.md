@@ -145,6 +145,18 @@ Tips:
   method. Then look at the plots yourself.
 - **Ask "why"** when something looks odd. Claude explains as well as codes.
 
+### Make a request deeper with `/nbis:deeper`
+
+`/nbis:deeper` rewrites your request into a stronger one: what an expert
+would do, which raw data to start from, which methods to use, and how to
+check that the result is right. It only shows the rewritten prompt; paste
+it back, or say "run it", to have Claude do the work.
+
+```
+/nbis:deeper Which variants in the LCT region differ most in frequency
+between Europeans and East Asians?
+```
+
 ## Rules
 
 The rules Claude follows in this project are in `AGENTS.md`. In short:
