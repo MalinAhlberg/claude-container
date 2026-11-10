@@ -1,21 +1,167 @@
-# Setup
+# Claude Code in a container, for the 1000 Genomes lab
 
-1. Clone this repository with its submodules:
+This repository runs Claude Code (an AI coding assistant) inside a Docker
+container. Claude can only see the folder you start it in, so you can let
+it write and run analysis code on the 1000 Genomes course data without
+giving it access to the rest of your computer.
 
-   ```
-   git clone --recurse-submodules <this-repo-url>
-   ```
+You need:
 
-   For an existing clone, run `git submodule update --init`.
+- **Docker.** On macOS or Windows install
+  [Docker Desktop](https://www.docker.com/products/docker-desktop/) and
+  start it. On Linux install Docker Engine. Check that it works with
+  `docker --version`.
+- **git** and a terminal. On Windows, run everything below inside
+  [WSL](https://learn.microsoft.com/windows/wsl/install), because the start
+  script is a bash script.
+- **A Claude account** with access to Claude Code (for example a Claude Pro,
+  Team or Enterprise plan).
 
-2. Ask Malin Larsson for access to the private Bitbucket repository
-   `malinlarsson/1000genomesproject`, which holds the 1000 Genomes course
-   material.
+## 1. Get the code
 
-3. Once you have access, clone it into this repository's root:
+Clone this repository with its submodules:
+
+```
+git clone --recurse-submodules <this-repo-url>
+cd <repo-folder>
+```
+
+If you already cloned it without `--recurse-submodules`, run
+`git submodule update --init`. The `claude-skills` submodule holds plugins
+that the start script needs.
+
+## 2. Get the 1000 Genomes data
+
+1. Ask Malin Larsson for access to the private Bitbucket repository
+   `malinlarsson/1000genomesproject`, which holds the course material.
+
+2. Once you have access, clone it into this repository's root:
 
    ```
    git clone https://bitbucket.org/malinlarsson/1000genomesproject.git 1000genomesproject
    ```
 
+   It is several GB, mostly one VCF file per gene in `annotated_vcf/`.
    The folder is listed in `.gitignore`, so it is never committed here.
+
+What is in it:
+
+| File | What it is |
+|---|---|
+| `1000genomes_instructions.pdf` | The lab assignment |
+| `1000genomes_paper.pdf` | The 1000 Genomes paper the lab refers to |
+| `annotated_vcf/<GENE>.hg19_multianno.vcf` | Genotypes of 2,504 people for a 1 Mb region around each gene |
+| `1000genomes_sampleinfo.txt` | Population of each sample |
+| `genes.txt` | Gene regions and coding-sequence lengths |
+
+## 3. Build the container (once)
+
+In the repository root:
+
+```
+docker build -t claude-code .
+```
+
+This takes a few minutes the first time. The name `claude-code` matters:
+the start script looks for an image with that name.
+
+Rebuild with the same command whenever the `Dockerfile` changes, for
+example when you add a Python package. The image has Python 3 with
+matplotlib and numpy. Claude can't install packages itself; if an
+experiment needs one, it will tell you what to add to the `Dockerfile`.
+
+## 4. Start Claude
+
+In the repository root:
+
+```
+./startclaude.sh
+```
+
+The folder you start it in is mounted as `/work` inside the container, and
+that is all Claude can see. Start it in the repository root, so Claude
+sees both the data and the project rules in `AGENTS.md`.
+
+To start it in another folder, give the path: `./startclaude.sh path/to/folder`.
+
+**The first time**, Claude Code asks you to log in:
+
+1. Pick the theme you like, then choose to log in with your Claude account.
+2. It shows a link. Open it in your browser, log in, and approve.
+3. Copy the code the browser shows and paste it into the terminal.
+
+Your login is stored in a Docker volume called `claude-config`, so you only
+do this once. To log out, type `/logout`.
+
+## 5. Talk to Claude
+
+You get a prompt where you type requests in plain language and press Enter.
+Claude reads files, writes code and runs it, and shows you what it did.
+
+- Before running a command or changing a file, Claude may ask for
+  permission. Read what it wants to do, then choose yes or no.
+- Press **Esc** to stop Claude in the middle of something.
+- Type `/clear` to start a fresh conversation, and `/exit` to quit.
+- Files Claude creates appear in the same folder on your computer, so you
+  can open plots and results with your usual programs.
+
+### Example requests
+
+Start with something small, then build on the answer:
+
+```
+Read 1000genomesproject/1000genomes_instructions.pdf and summarise what the lab asks for.
+```
+
+```
+Write a Python script that answers lab questions 1-5 for the gene LCT,
+using 1000genomesproject/annotated_vcf/LCT.hg19_multianno.vcf.
+Check the counts with grep.
+```
+
+```
+Plot the allele frequency distribution for the LCT region as a histogram
+with a log y-axis, and save it as a PNG in an output/ folder.
+```
+
+```
+Compare the average number of variants per sample between populations
+for LCT and HBB. Which populations stand out, and why might that be?
+```
+
+```
+Make a figure like Figure 1b in the paper (I saved a screenshot as
+papergraph1b.png) for the LCT region.
+```
+
+Claude can't read the figures inside the paper PDF. To show it a figure,
+take a screenshot, save it in the repository folder, and mention the file
+name.
+
+Tips:
+
+- **Be specific:** name the gene, the file and the output you want.
+- **Ask Claude to check its own numbers,** for example with a second
+  method. Then look at the plots yourself.
+- **Ask "why"** when something looks odd. Claude explains as well as codes.
+
+## Rules
+
+The rules Claude follows in this project are in `AGENTS.md`. In short:
+
+- Never paste passwords, tokens or keys into the conversation.
+- Claude doesn't push to git, and doesn't connect to servers with `ssh`.
+  When that is needed it gives you the command to run yourself.
+- The 1000 Genomes data is public. Don't put other people's data, such as
+  unpublished results or patient data, in this folder, because Claude can
+  read everything in it and sends what it reads to Anthropic.
+
+## Troubleshooting
+
+| Message | Fix |
+|---|---|
+| `Missing: .../claude-skills/plugins/nbis` | Run `git submodule update --init` |
+| `Unable to find image 'claude-code'` | Build the image (step 3) |
+| `permission denied ... docker.sock` (Linux) | Add yourself to the `docker` group: `sudo usermod -aG docker $USER`, then log out and in |
+| `Cannot connect to the Docker daemon` | Start Docker Desktop |
+| `ModuleNotFoundError` in Python | Add the package to the `Dockerfile` and rebuild (step 3) |
