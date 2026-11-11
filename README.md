@@ -82,7 +82,9 @@ The folder you start it in is mounted as `/work` inside the container, and
 that is all Claude can see. Start it in the repository root, so Claude
 sees both the data and the project rules in `AGENTS.md`.
 
-To start it in another folder, give the path: `./startclaude.sh path/to/folder`.
+You can give another folder (`./startclaude.sh path/to/folder`), but then
+Claude doesn't see `AGENTS.md` and works without the project rules. Use the
+repository root for the lab.
 
 **The first time**, Claude Code asks you to log in:
 
@@ -173,14 +175,38 @@ The rules Claude follows in this project are in `AGENTS.md`. In short:
   files it sees, not where it connects.
 - Claude doesn't push to git, and doesn't connect to servers with `ssh`.
   When that is needed it gives you the command to run yourself.
-- The 1000 Genomes data is public. Don't put other people's data, such as
-  unpublished results or patient data, in this folder, because Claude can
-  read everything in it and sends what it reads to Anthropic.
+- The 1000 Genomes data in `1000genomesproject/` is public, and Claude
+  reads and analyses it freely. Don't put other people's data, such as
+  unpublished results or patient data, in this folder: Claude can read
+  everything in it and sends what it reads to Anthropic.
 - **If a password, key or non-public data may have reached Claude,** stop
   and tell the project owner. They report it to security@uu.se, and any
   exposed key or password must be replaced.
 - Claude can make mistakes. Check its numbers and plots before you use
   them in a report.
+
+### Check your setup with `/nbis-safety:container-setup`
+
+Run this once, at the Claude prompt in the repository root:
+
+```
+/nbis-safety:container-setup
+```
+
+It checks that the container is locked down (capabilities, mounts, network,
+environment), looks for secret-like files, and offers deny rules for them in
+`.claude/settings.json`. It writes nothing until you say yes. When it asks:
+
+- **What kind of work:** `1` (support).
+- **Confidentiality class:** `1` (K0–K1: public). The course data is public,
+  so it adds no rules that block it.
+- **Where is the data:** `1000genomesproject/`.
+
+Keep the existing `AGENTS.md`: it holds the course rules. The skill should
+only suggest additions; if it offers to replace the file, answer no.
+
+It will report that the network is open. That is expected here; see the
+rule above.
 
 ## Troubleshooting
 
