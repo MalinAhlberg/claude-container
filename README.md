@@ -95,6 +95,11 @@ repository root for the lab.
 Your login is stored in a Docker volume called `claude-config`, so you only
 do this once. To log out, type `/logout`.
 
+Claude runs inside a shell in the container. When you quit Claude, you land
+at that shell's `$` prompt: type `exit` to leave the container. If you press
+**Ctrl+Z** by mistake, Claude is paused, not closed: type `fg` and press
+Enter to get it back.
+
 ## 5. Talk to Claude
 
 You get a prompt where you type requests in plain language and press Enter.

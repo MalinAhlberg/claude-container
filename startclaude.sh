@@ -13,6 +13,15 @@ SETTINGS="$HERE/claude-container-settings.json"
 [ -d "$PLUGINS/nbis-safety" ]|| { echo "Missing: $PLUGINS/nbis-safety" >&2; exit 1; }
 [ -f "$SETTINGS" ]           || { echo "Missing: $SETTINGS" >&2; exit 1; }
 
+# Run claude from an interactive bash, so that Ctrl+Z (suspend) can be
+# undone with `fg`. With claude as the only process there is no shell to
+# resume it from. PROMPT_COMMAND starts claude once, at bash's first prompt.
+CLAUDE_CMD="$(printf '%q ' claude \
+  --plugin-dir /opt/plugins/nbis \
+  --plugin-dir /opt/plugins/nbis-safety \
+  --settings /opt/settings.json \
+  "$@")"
+
 exec docker run -it --rm \
   --cap-drop=ALL \
   --security-opt no-new-privileges \
@@ -20,8 +29,7 @@ exec docker run -it --rm \
   -v claude-config:/home/node/.claude \
   -v "$PLUGINS":/opt/plugins:ro \
   -v "$SETTINGS":/opt/settings.json:ro \
+  -e PROMPT_COMMAND="unset PROMPT_COMMAND; $CLAUDE_CMD" \
+  --entrypoint bash \
   claude-code \
-  --plugin-dir /opt/plugins/nbis \
-  --plugin-dir /opt/plugins/nbis-safety \
-  --settings /opt/settings.json \
-  "$@"
+  --norc -i
