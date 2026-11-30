@@ -95,6 +95,16 @@ repository root for the lab.
 Your login is stored in a Docker volume called `claude-config`, so you only
 do this once. To log out, type `/logout`.
 
+**Claude's memory is shared for all sessions you start on this computer.**
+Claude's login, memory, settings and history live in the Docker volume
+`claude-config`, not in your project folder. Every
+session you start with `./startclaude.sh` uses that same volume, so:
+- you keep the same memory if you move or re-clone the repository
+- all projects you start this way share one memory
+
+To give a project its own memory, use another volume name in `startclaude.sh`
+instead of `claude-config` (you then log in once more for it).
+
 Claude runs inside a shell in the container. When you quit Claude, you land
 at that shell's `$` prompt: type `exit` to leave the container. If you press
 **Ctrl+Z** by mistake, Claude is paused, not closed: type `fg` and press
