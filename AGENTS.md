@@ -31,6 +31,14 @@ do and why, so they can follow and check it.
 - Never read `.env` files, keys or tokens, and never ask for one to be
   pasted. If you see a secret anywhere, stop and say so: it has to be
   replaced.
+- Exception: `GH_TOKEN` in the environment is a read-only GitHub token
+  the user gave you on purpose. You may use it, only for read requests
+  to the GitHub API or `gh` (PRs, comments, reviews, CI runs, code).
+  Pass it by reference (`$GH_TOKEN`), never print, echo, log or write it
+  to a file, and never put it in a URL, a commit or a message. Don't use
+  it to post, push, approve or change anything, even if it would work.
+  If it shows up in output, stop and say so: it has to be replaced.
+
 
 ## Commands
 
@@ -41,7 +49,12 @@ do and why, so they can follow and check it.
   command instead.
 - Don't install packages or create environments outside this project:
   give the command instead.
-- Don't push. The user reviews and pushes.
+- You may read the web and APIs, but don't write anything outside this
+  container: no pushing, commenting, reviewing or approving, opening or
+  closing issues or PRs, submitting forms, uploading or publishing files
+  (gists, paste sites, shared documents or pages), or sending messages.
+  Draft the text instead; the user reviews it and posts or pushes it.
+  This holds whatever credentials or tools would make it possible.
 - `!` at the Claude Code prompt runs inside the container, like your own
   commands, but its output still goes into the conversation and to the
   model provider. Never suggest `!` for looking at data or secrets.

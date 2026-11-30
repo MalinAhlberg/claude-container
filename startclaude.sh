@@ -7,6 +7,10 @@ WORKDIR="$(realpath "${1:-$PWD}")"
 
 PLUGINS="$HERE/claude-skills/plugins"
 SETTINGS="$HERE/claude-container-settings.json"
+# GitHub token for Claude, read-only; stored outside the mounted folder
+: "${GH_TOKEN:=$(cat ~/.config/claude-container/gh-token 2>/dev/null)}"
+  [ -n "$GH_TOKEN" ] || echo "warning: no GitHub token found; Claude starts without one" >&2
+export GH_TOKEN
 
 [ -d "$WORKDIR" ]            || { echo "Missing workdir: $WORKDIR" >&2; exit 1; }
 [ -d "$PLUGINS/nbis" ]       || { echo "Missing: $PLUGINS/nbis" >&2; exit 1; }
@@ -29,6 +33,7 @@ exec docker run -it --rm \
   -v claude-config:/home/node/.claude \
   -v "$PLUGINS":/opt/plugins:ro \
   -v "$SETTINGS":/opt/settings.json:ro \
+  -e GH_TOKEN \
   -e PROMPT_COMMAND="unset PROMPT_COMMAND; $CLAUDE_CMD" \
   --entrypoint bash \
   claude-code \
