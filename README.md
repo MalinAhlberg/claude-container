@@ -19,7 +19,8 @@ You need:
 
 ## 1. Get the code (once)
 
-Clone this repository with its submodules, somewhere outside your projects,
+Clone this repository with its submodules, somewhere outside your projects
+(never start Claude in this folder: it holds the script that runs on your computer),
 for example in your home folder:
 
 ```
@@ -60,7 +61,7 @@ That folder is mounted as `/work` inside the container, and it is all
 Claude can see. Choose it with care:
 
 - **Use one project folder,** not your home folder. The script refuses to
-  start in your home folder or in `/`.
+  start in your home folder, a folder that holds it, or this repository.
 - **Keep passwords, keys and tokens out of it.** Claude can read every file
   in the folder.
 - **Keep other people's data out of it** unless you are allowed to share it
@@ -142,11 +143,12 @@ check that the result is right. It only shows the rewritten prompt; say
 | | |
 |---|---|
 | **Protected** | The rest of your computer: Claude sees only the project folder. Claude has no administrator rights in the container, so it can't install system programs. |
-| **Not protected: the project folder** | Claude can read, change and delete everything in it. Use git, or keep a copy of anything you can't lose. |
+| **Partly protected: git** | Git hooks and git settings (`.git/hooks`, `.git/config`) are read-only for Claude, because they run on your computer when you use git there. Claude can still commit. |
+| **Not protected: the project folder** | Claude can read, change and delete everything in it. Use git, or keep a copy of anything you can't lose. **Look at what Claude changed before you run it on your computer:** scripts, Makefiles, `.envrc` files and editor tasks all run outside the container. |
 | **Not protected: the network** | Claude's commands can reach the internet. The container limits which files Claude sees, not where it connects. |
 | **Not protected: what Claude reads** | Everything Claude reads is sent to Anthropic to be processed. |
 | **`!` commands** | Typing `! command` at the Claude prompt runs it in the container, but the output goes into the conversation and to Anthropic. Don't use `!` to look at data or secrets; use a separate terminal. |
-| **Login and memory** | Stored in the `claude-config` volume and shared by all projects (see step 3). |
+| **Not protected: login, settings and memory** | Stored in the `claude-config` volume and shared by all projects (see step 3). Claude can read your Claude login there, and a setting it changes applies to every project. For material you don't trust, such as files from unknown sources, use a separate volume. |
 
 The rules in a project's `AGENTS.md` guide Claude, but they are
 instructions, not locks. If a password, key or someone else's data may
@@ -204,8 +206,8 @@ If you made a GitHub token, also revoke it on GitHub.
 |---|---|
 | `Missing: .../claude-skills/plugins/nbis` | Run `git submodule update --init` in `~/claude-container` |
 | `Unable to find image 'claude-code'` | Build the image (step 2) |
-| `Refusing to start in ...` | Start in a project folder, not your home folder (step 3) |
-| `permission denied ... docker.sock` (Linux) | Add yourself to the `docker` group: `sudo usermod -aG docker $USER`, then log out and in |
+| `Refusing to start in ...` | Start in a project folder: not your home folder, a folder that holds it, or this repository (step 3) |
+| `permission denied ... docker.sock` (Linux) | Add yourself to the `docker` group: `sudo usermod -aG docker $USER`, then log out and in. Note that this group gives administrator (root) rights on the computer; rootless Docker or Podman avoids that |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop |
 | `realpath: command not found` (older macOS) | Update macOS, or install coreutils with Homebrew |
 | `ModuleNotFoundError` in Python | Add the package to the `Dockerfile` and build again (step 2) |
