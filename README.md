@@ -1,7 +1,7 @@
 # Claude Code in a container
 
 > **For the 1000 Genomes lab,** read [LAB.md](LAB.md) together with this
-> README: in the lab, this repository is your project folder.
+> README: in the lab, the `lab/` folder is your project folder.
 
 This repository runs Claude Code (an AI coding assistant) inside a Docker
 container. Claude can only see the one folder you start it in, so you can

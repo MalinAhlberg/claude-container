@@ -3,9 +3,13 @@
 Follow the [README](README.md) to build and start the container, with
 these differences for the lab:
 
-- **Your project folder is this repository.** Start Claude in its root
-  (`./startclaude.sh`), so Claude sees both the data and the course rules
-  in `AGENTS.md`. Started in another folder, Claude works without them.
+- **Your project folder is `lab/`** in this repository. Start Claude with
+  `./startclaude.sh lab` from the repository root, so Claude sees both the
+  data and the course rules in `lab/AGENTS.md`, and nothing else. The
+  start script refuses the repository root itself: from there Claude could
+  change the script, which runs on your computer.
+- **Moving from an older version,** where the data sat in the repository
+  root? Move it once: `mv 1000genomesproject lab/`.
 - The image also has matplotlib and numpy, for plots.
 
 ## Get the 1000 Genomes data
@@ -13,10 +17,10 @@ these differences for the lab:
 1. Ask Malin Larsson for access to the private Bitbucket repository
    `malinlarsson/1000genomesproject`, which holds the course material.
 
-2. Once you have access, clone it into this repository's root:
+2. Once you have access, clone it into the `lab/` folder:
 
    ```
-   git clone https://bitbucket.org/malinlarsson/1000genomesproject.git 1000genomesproject
+   git clone https://bitbucket.org/malinlarsson/1000genomesproject.git lab/1000genomesproject
    ```
 
    It is several GB, mostly one VCF file per gene in `annotated_vcf/`.
@@ -62,7 +66,7 @@ papergraph1b.png) for the LCT region.
 ```
 
 Claude can't read the figures inside the paper PDF. To show it a figure,
-take a screenshot, save it in the repository folder, and mention the file
+take a screenshot, save it in the `lab/` folder, and mention the file
 name.
 
 ```
@@ -72,7 +76,7 @@ between Europeans and East Asians?
 
 ## Lab rules
 
-The rules Claude follows in the lab are in `AGENTS.md`. Besides the
+The rules Claude follows in the lab are in `lab/AGENTS.md`. Besides the
 README's:
 
 - The 1000 Genomes data in `1000genomesproject/` is public, and Claude
@@ -88,7 +92,7 @@ README's:
 
 ## `/nbis-safety:container-setup` in the lab
 
-Run it once in the repository root. When it asks:
+Run it once at the Claude prompt, started in `lab/`. When it asks:
 
 - **What kind of work:** `1` (support).
 - **Confidentiality class:** `1` (K0–K1: public). The course data is public,
