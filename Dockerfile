@@ -9,6 +9,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
     git ca-certificates ripgrep curl jq bubblewrap socat python3 \
     shellcheck \
+    python3-matplotlib \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
