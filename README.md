@@ -1,9 +1,9 @@
-# Claude Code in a container, for the 1000 Genomes lab
+# Claude Code in a container
 
 This repository runs Claude Code (an AI coding assistant) inside a Docker
-container. Claude can only see the folder you start it in, so you can let
-it write and run analysis code on the 1000 Genomes course data without
-giving it access to the rest of your computer.
+container. Claude can only see the one folder you start it in, so you can
+let it read, write and run code in a project without giving it access to
+the rest of your computer.
 
 You need:
 
@@ -17,74 +17,54 @@ You need:
 - **A Claude account** with access to Claude Code (for example a Claude Pro,
   Team or Enterprise plan).
 
-## 1. Get the code
+## 1. Get the code (once)
 
-Clone this repository with its submodules:
+Clone this repository with its submodules, somewhere outside your projects,
+for example in your home folder:
 
 ```
-git clone --recurse-submodules <this-repo-url>
-cd <repo-folder>
+git clone --recurse-submodules <this-repo-url> ~/claude-container
 ```
 
 If you already cloned it without `--recurse-submodules`, run
-`git submodule update --init`. The `claude-skills` submodule holds plugins
-that the start script needs.
+`git submodule update --init` in it. The `claude-skills` submodule holds
+plugins that the start script needs.
 
-## 2. Get the 1000 Genomes data
-
-1. Ask Malin Larsson for access to the private Bitbucket repository
-   `malinlarsson/1000genomesproject`, which holds the course material.
-
-2. Once you have access, clone it into this repository's root:
-
-   ```
-   git clone https://bitbucket.org/malinlarsson/1000genomesproject.git 1000genomesproject
-   ```
-
-   It is several GB, mostly one VCF file per gene in `annotated_vcf/`.
-   The folder is listed in `.gitignore`, so it is never committed here.
-
-What is in it:
-
-| File | What it is |
-|---|---|
-| `1000genomes_instructions.pdf` | The lab assignment |
-| `1000genomes_paper.pdf` | The 1000 Genomes paper the lab refers to |
-| `annotated_vcf/<GENE>.hg19_multianno.vcf` | Genotypes of 2,504 people for a 1 Mb region around each gene |
-| `1000genomes_sampleinfo.txt` | Population of each sample |
-| `genes.txt` | Gene regions and coding-sequence lengths |
-
-## 3. Build the container (once)
-
-In the repository root:
+## 2. Build the container (once)
 
 ```
+cd ~/claude-container
 docker build -t claude-code .
 ```
 
 This takes a few minutes the first time. The name `claude-code` matters:
 the start script looks for an image with that name.
 
-Rebuild with the same command whenever the `Dockerfile` changes, for
-example when you add a Python package. The image has Python 3 with
-matplotlib and numpy. Claude can't install packages itself; if an
-experiment needs one, it will tell you what to add to the `Dockerfile`.
+The image has git, Python 3 and a few command-line tools. Claude can't
+install system programs or Python packages into the container. If your
+work needs one, add it to the `Dockerfile` (Claude can tell you how and what to add,
+but always use your own judgement) and build again with the same command.
 
-## 4. Start Claude
+## 3. Start Claude in a project folder
 
-In the repository root:
+Go to the folder you want to work in, and start the script from there:
 
 ```
-./startclaude.sh
+cd ~/my-project
+~/claude-container/startclaude.sh
 ```
 
-The folder you start it in is mounted as `/work` inside the container, and
-that is all Claude can see. Start it in the repository root, so Claude
-sees both the data and the project rules in `AGENTS.md`.
+or give the folder directly: `~/claude-container/startclaude.sh ~/my-project`.
 
-You can give another folder (`./startclaude.sh path/to/folder`), but then
-Claude doesn't see `AGENTS.md` and works without the project rules. Use the
-repository root for the lab.
+That folder is mounted as `/work` inside the container, and it is all
+Claude can see. Choose it with care:
+
+- **Use one project folder,** not your home folder. The script refuses to
+  start in your home folder or in `/`.
+- **Keep passwords, keys and tokens out of it.** Claude can read every file
+  in the folder.
+- **Keep other people's data out of it** unless you are allowed to share it
+  with an AI service: what Claude reads is sent to Anthropic.
 
 **The first time**, Claude Code asks you to log in:
 
@@ -97,9 +77,9 @@ do this once. To log out, type `/logout`.
 
 **Claude's memory is shared for all sessions you start on this computer.**
 Claude's login, memory, settings and history live in the Docker volume
-`claude-config`, not in your project folder. Every
-session you start with `./startclaude.sh` uses that same volume, so:
-- you keep the same memory if you move or re-clone the repository
+`claude-config`, not in your project folder. Every session you start with
+`startclaude.sh` uses that same volume, so:
+- you keep the same memory if you move or re-clone a project
 - all projects you start this way share one memory
 
 To give a project its own memory, use another volume name in `startclaude.sh`
@@ -110,6 +90,27 @@ at that shell's `$` prompt: type `exit` to leave the container. If you press
 **Ctrl+Z** by mistake, Claude is paused, not closed: type `fg` and press
 Enter to get it back.
 
+## 4. Set up your project with `/nbis-safety:container-setup`
+
+Run this once in each new project, at the Claude prompt:
+
+```
+/nbis-safety:container-setup
+```
+
+It checks the container (capabilities, mounts, network, environment), looks
+for secret-like and data files, and asks a few questions about the project:
+whose material it is, how confidential the data is, and where the data is.
+Then it proposes:
+
+- an `AGENTS.md` with rules Claude follows in this project, and a
+  `CLAUDE.md` that points to it
+- deny rules in `.claude/settings.json` that stop Claude's file tools from
+  reading secrets and data folders
+
+It writes nothing until you say yes. If the project already has an
+`AGENTS.md`, it only suggests additions.
+
 ## 5. Talk to Claude
 
 You get a prompt where you type requests in plain language and press Enter.
@@ -119,116 +120,92 @@ Claude reads files, writes code and runs it, and shows you what it did.
   permission. Read what it wants to do, then choose yes or no.
 - Press **Esc** to stop Claude in the middle of something.
 - Type `/clear` to start a fresh conversation, and `/exit` to quit.
-- Files Claude creates appear in the same folder on your computer, so you
-  can open plots and results with your usual programs.
-
-### Example requests
-
-Start with something small, then build on the answer:
-
-```
-Read 1000genomesproject/1000genomes_instructions.pdf and summarise what the lab asks for.
-```
-
-```
-Write a Python script that answers lab questions 1-5 for the gene LCT,
-using 1000genomesproject/annotated_vcf/LCT.hg19_multianno.vcf.
-Check the counts with grep.
-```
-
-```
-Plot the allele frequency distribution for the LCT region as a histogram
-with a log y-axis, and save it as a PNG in an output/ folder.
-```
-
-```
-Compare the average number of variants per sample between populations
-for LCT and HBB. Which populations stand out, and why might that be?
-```
-
-```
-Make a figure like Figure 1b in the paper (I saved a screenshot as
-papergraph1b.png) for the LCT region.
-```
-
-Claude can't read the figures inside the paper PDF. To show it a figure,
-take a screenshot, save it in the repository folder, and mention the file
-name.
+- Files Claude creates appear in your project folder, so you can open them
+  with your usual programs.
 
 Tips:
 
-- **Be specific:** name the gene, the file and the output you want.
-- **Ask Claude to check its own numbers,** for example with a second
-  method. Then look at the plots yourself.
+- **Be specific:** name the file and the result you want.
+- **Ask Claude to check its own work,** for example with a second method.
+  Then look at the result yourself.
 - **Ask "why"** when something looks odd. Claude explains as well as codes.
+- To show Claude a picture, save it in the project folder and mention the
+  file name.
 
-### Make a request deeper with `/nbis:deeper`
-
-`/nbis:deeper` rewrites your request into a stronger one: what an expert
+`/nbis:deeper` rewrites a request into a stronger one: what an expert
 would do, which raw data to start from, which methods to use, and how to
-check that the result is right. It only shows the rewritten prompt; paste
-it back, or say "run it", to have Claude do the work.
+check that the result is right. It only shows the rewritten prompt; say
+"run it" to have Claude do the work.
+
+## What the container protects, and what it doesn't
+
+| | |
+|---|---|
+| **Protected** | The rest of your computer: Claude sees only the project folder. Claude has no administrator rights in the container, so it can't install system programs. |
+| **Not protected: the project folder** | Claude can read, change and delete everything in it. Use git, or keep a copy of anything you can't lose. |
+| **Not protected: the network** | Claude's commands can reach the internet. The container limits which files Claude sees, not where it connects. |
+| **Not protected: what Claude reads** | Everything Claude reads is sent to Anthropic to be processed. |
+| **`!` commands** | Typing `! command` at the Claude prompt runs it in the container, but the output goes into the conversation and to Anthropic. Don't use `!` to look at data or secrets; use a separate terminal. |
+| **Login and memory** | Stored in the `claude-config` volume and shared by all projects (see step 3). |
+
+The rules in a project's `AGENTS.md` guide Claude, but they are
+instructions, not locks. If a password, key or someone else's data may
+have reached Claude, stop and tell whoever is responsible for it, and
+replace any exposed password or key.
+
+## Optional: let Claude read GitHub
+
+Claude can read pull requests, comments and CI results on GitHub if you
+give it a token. Without one, it can only read public repositories, and
+only 60 requests an hour.
+
+1. On GitHub, create a fine-grained personal access token with **read-only**
+   access to only the repositories you need: Contents, Pull requests,
+   Issues, Actions and Commit statuses. Give it a short expiry.
+2. Save it on your computer, outside any project folder:
+
+   ```
+   mkdir -p ~/.config/claude-container
+   install -m 600 /dev/null ~/.config/claude-container/gh-token
+   ```
+
+   Then open that file in an editor and paste the token into it.
+3. Start Claude as usual. The start script passes the token to the
+   container as `GH_TOKEN`, without writing it anywhere.
+
+Never paste a token into the conversation. If one ends up somewhere it
+shouldn't, revoke it on GitHub and make a new one.
+
+## Updating
+
+The `Dockerfile` pins the Claude Code version, so every build gives the
+same container. To update:
+
+1. Get the latest repository: `cd ~/claude-container && git pull && git submodule update --init`
+2. To move to a newer Claude Code, change `CLAUDE_CODE_VERSION` in the
+   `Dockerfile` (`npm view @anthropic-ai/claude-code version` shows the
+   latest).
+3. Build again, fetching the newest base image: `docker build --pull -t claude-code .`
+
+## Removing everything
 
 ```
-/nbis:deeper Which variants in the LCT region differ most in frequency
-between Europeans and East Asians?
+docker image rm claude-code          # the container image
+docker volume rm claude-config       # your login, memory and history
+rm -rf ~/claude-container            # this repository
+rm -rf ~/.config/claude-container    # the GitHub token, if you made one
 ```
 
-## Rules
-
-The rules Claude follows in this project are in `AGENTS.md`. In short:
-
-- Never paste passwords, tokens or keys into the conversation.
-- **Keep passwords, keys and tokens out of this folder.** Claude can read
-  every file in it. Keep them in your home folder, outside the repository.
-- **Only start Claude in this repository's folder.** `./startclaude.sh ~`
-  would let Claude read your whole home folder, including your SSH keys.
-- **Don't use `!` to look at data or secrets.** Typing `! command` at the
-  Claude prompt runs it, but the output goes into the conversation and to
-  Anthropic. Use a separate terminal instead.
-- Claude's commands can reach the internet: the container limits which
-  files it sees, not where it connects.
-- Claude doesn't push to git, and doesn't connect to servers with `ssh`.
-  When that is needed it gives you the command to run yourself.
-- The 1000 Genomes data in `1000genomesproject/` is public, and Claude
-  reads and analyses it freely. Don't put other people's data, such as
-  unpublished results or patient data, in this folder: Claude can read
-  everything in it and sends what it reads to Anthropic.
-- **If a password, key or non-public data may have reached Claude,** stop
-  and tell the project owner. They report it to security@uu.se, and any
-  exposed key or password must be replaced.
-- Claude can make mistakes. Check its numbers and plots before you use
-  them in a report.
-
-### Check your setup with `/nbis-safety:container-setup`
-
-Run this once, at the Claude prompt in the repository root:
-
-```
-/nbis-safety:container-setup
-```
-
-It checks that the container is locked down (capabilities, mounts, network,
-environment), looks for secret-like files, and offers deny rules for them in
-`.claude/settings.json`. It writes nothing until you say yes. When it asks:
-
-- **What kind of work:** `1` (support).
-- **Confidentiality class:** `1` (K0–K1: public). The course data is public,
-  so it adds no rules that block it.
-- **Where is the data:** `1000genomesproject/`.
-
-Keep the existing `AGENTS.md`: it holds the course rules. The skill should
-only suggest additions; if it offers to replace the file, answer no.
-
-It will report that the network is open. That is expected here; see the
-rule above.
+If you made a GitHub token, also revoke it on GitHub.
 
 ## Troubleshooting
 
 | Message | Fix |
 |---|---|
-| `Missing: .../claude-skills/plugins/nbis` | Run `git submodule update --init` |
-| `Unable to find image 'claude-code'` | Build the image (step 3) |
+| `Missing: .../claude-skills/plugins/nbis` | Run `git submodule update --init` in `~/claude-container` |
+| `Unable to find image 'claude-code'` | Build the image (step 2) |
+| `Refusing to start in ...` | Start in a project folder, not your home folder (step 3) |
 | `permission denied ... docker.sock` (Linux) | Add yourself to the `docker` group: `sudo usermod -aG docker $USER`, then log out and in |
 | `Cannot connect to the Docker daemon` | Start Docker Desktop |
-| `ModuleNotFoundError` in Python | Add the package to the `Dockerfile` and rebuild (step 3) |
+| `realpath: command not found` (older macOS) | Update macOS, or install coreutils with Homebrew |
+| `ModuleNotFoundError` in Python | Add the package to the `Dockerfile` and build again (step 2) |

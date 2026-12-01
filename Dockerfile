@@ -13,7 +13,7 @@ RUN apt-get update \
  && npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
 ENV CLAUDE_CONFIG_DIR=/home/node/.claude
-# Claude Code cannot update itself in here, and the version above is the one to use
+# Claude Code cannot update itself; the version above is the one to use
 ENV DISABLE_AUTOUPDATER=1
 RUN mkdir -p "$CLAUDE_CONFIG_DIR" /work \
  && chown node:node "$CLAUDE_CONFIG_DIR" /work
