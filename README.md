@@ -1,7 +1,8 @@
 # Claude Code in a container
 
-> **For the 1000 Genomes lab,** read [LAB.md](LAB.md) together with this
-> README: in the lab, the `lab/` folder is your project folder.
+> **For the 1000 Genomes lab,** check out the `lab/1000genomes` branch
+> (see step 1) and read [LAB.md](LAB.md) together with this README: in the
+> lab, the `lab/` folder is your project folder.
 
 This repository runs Claude Code (an AI coding assistant) inside a Docker
 container. Claude can only see the one folder you start it in, so you can
@@ -28,6 +29,14 @@ for example in your home folder:
 
 ```
 git clone --recurse-submodules <this-repo-url> ~/claude-container
+```
+
+For the 1000 Genomes lab, switch to the lab branch, which holds the lab
+material:
+
+```
+cd ~/claude-container
+git checkout lab/1000genomes
 ```
 
 If you already cloned it without `--recurse-submodules`, run
