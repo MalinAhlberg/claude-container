@@ -17,6 +17,29 @@ You need:
 - **A Claude account** with access to Claude Code (for example a Claude Pro,
   Team or Enterprise plan).
 
+## Short version (TLDR)
+
+If you want more verbose instructions, jump to [next section](#1-get-the-code-once). For the minimal set of instructions to get started, continue reading this section.
+
+Get the submodules:
+```
+git clone --recurse-submodules <this-repo-url> ~/claude-container
+```
+Build:
+```
+docker build -t claude-code .
+```
+Move to your project folder (not the root of this repo, but possibly a subfolder):
+```
+cd ~/my-project
+~/claude-container/startclaude.sh
+```
+If you want an extra safety check, give this command to Claude:
+```
+/nbis-safety:container-setup
+```
+
+
 ## 1. Get the code (once)
 
 Clone this repository with its submodules, somewhere outside your projects
