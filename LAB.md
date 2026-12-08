@@ -20,7 +20,7 @@ these differences for the lab:
 2. Once you have access, clone it into the `lab/` folder:
 
    ```
-   git clone https://bitbucket.org/malinlarsson/1000genomesproject.git lab/1000genomesproject
+   git clone git@ssh.bitbucket.org:malinlarsson/1000genomesproject.git
    ```
 
    It is several GB, mostly one VCF file per gene in `annotated_vcf/`.
