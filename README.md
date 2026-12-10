@@ -133,7 +133,9 @@ Then it proposes:
   reading secrets and data folders
 
 It writes nothing until you say yes. If the project already has an
-`AGENTS.md`, it only suggests additions.
+`AGENTS.md`, it only suggests additions. This repository has no AGENTS.md
+of its own: the rules depend on the project, so each project gets its own
+from this step.
 
 ## 5. Talk to Claude
 
