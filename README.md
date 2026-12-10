@@ -81,7 +81,9 @@ cd ~/my-project
 or give the folder directly: `~/claude-container/startclaude.sh ~/my-project`.
 
 That folder is mounted as `/work` inside the container, and it is all
-Claude can see. Choose it with care:
+Claude can see. It is also the only place your files are kept: Claude is
+told to save scripts and results there, and anything else is lost when
+the container stops. Choose it with care:
 
 - **Use one project folder,** not your home folder. The script refuses to
   start in your home folder, a folder that holds it, or this repository.
