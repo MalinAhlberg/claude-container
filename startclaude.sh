@@ -41,6 +41,7 @@ CLAUDE_CMD="$(printf '%q ' claude \
   --plugin-dir /opt/plugins/nbis \
   --plugin-dir /opt/plugins/nbis-safety \
   --settings /opt/settings.json \
+  --append-system-prompt "Only /work is kept and visible to the user; everything else, /tmp and your scratchpad included, is lost when the container stops. Save every script, result or report the user may want in /work and tell them the path." \
   "$@")"
 
 exec docker run -it --rm \
